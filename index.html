@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Podijelite fotografije</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* ===== EDIT THESE ===== */
+  :root{
+    --bg:#faf6f1;
+    --card:#ffffff;
+    --ink:#2f2a26;
+    --muted:#8a7f76;
+    --accent:#a5795b;      /* buttons */
+    --accent-ink:#ffffff;
+    --line:#ece3da;
+  }
+  /* ====================== */
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  main{max-width:440px;margin:0 auto;padding:48px 22px calc(40px + env(safe-area-inset-bottom));text-align:center}
+  .eyebrow{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin:0 0 14px}
+  h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;font-size:46px;line-height:1.05;margin:0}
+  h1 .amp{font-style:italic;color:var(--accent)}
+  .date{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:20px;color:var(--muted);margin:10px 0 0}
+  .divider{width:48px;height:1px;background:var(--accent);margin:28px auto;opacity:.6}
+  .lede{font-size:15px;line-height:1.6;color:var(--ink);margin:0 0 28px}
+  label.name{display:block;text-align:left;font-size:13px;color:var(--muted);margin:0 0 6px}
+  input[type=text]{width:100%;font:inherit;font-size:16px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);outline:none}
+  input[type=text]:focus{border-color:var(--accent)}
+  .buttons{display:grid;gap:12px;margin-top:20px}
+  .btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:18px;border-radius:16px;font:600 16px Inter,system-ui,sans-serif;cursor:pointer;border:1px solid transparent;transition:transform .08s}
+  .btn:active{transform:scale(.98)}
+  .btn.primary{background:var(--accent);color:var(--accent-ink)}
+  .btn.secondary{background:var(--card);color:var(--ink);border-color:var(--line)}
+  .btn svg{width:22px;height:22px}
+  .btn[aria-disabled=true]{opacity:.5;pointer-events:none}
+  input[type=file]{display:none}
+  #status{margin-top:26px;min-height:24px}
+  .progress{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin:10px 0 8px}
+  .progress>div{height:100%;width:0;background:var(--accent);transition:width .25s}
+  .msg{font-size:14px;color:var(--muted)}
+  .msg.ok{color:#4f7a4a;font-weight:500}
+  .msg.err{color:#b0413e}
+  .gallery{margin-top:40px;text-align:left}
+  .gallery h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;font-size:30px;text-align:center;margin:0}
+  .gallery .count{text-align:center;font-size:13px;color:var(--muted);margin:4px 0 16px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+  .grid button{all:unset;cursor:pointer;display:block;aspect-ratio:1;border-radius:6px;overflow:hidden;background:var(--line)}
+  .grid img{width:100%;height:100%;object-fit:cover;display:block}
+  .empty{text-align:center;font-size:14px;color:var(--muted);padding:18px 0}
+  .lb{position:fixed;inset:0;background:rgba(20,16,13,.94);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:10;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+  .lb.open{display:flex}
+  .lb img{max-width:100%;max-height:78vh;object-fit:contain}
+  .lb .cap{color:#e9e1d8;font-size:14px;margin:14px 0 0;min-height:20px}
+  .lb .bar{position:absolute;top:calc(10px + env(safe-area-inset-top));left:0;right:0;display:flex;justify-content:space-between;padding:0 12px}
+  .lb .bar button,.lb .nav button{all:unset;cursor:pointer;color:#fff;font-size:30px;line-height:1;width:44px;height:44px;display:flex;align-items:center;justify-content:center}
+  .lb .nav{position:absolute;top:50%;left:0;right:0;display:flex;justify-content:space-between;transform:translateY(-50%);pointer-events:none}
+  .lb .nav button{pointer-events:auto;font-size:40px;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+  .lb .bar button.del{font-size:22px;visibility:hidden}
+  .lb .bar button.del.mine{visibility:visible}
+  .grid button.mine{position:relative}
+  .grid button.mine::after{content:'';position:absolute;right:6px;bottom:6px;width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px #fff}
+  footer{margin-top:36px;font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+  <!-- ===== EDIT THE NAMES, DATE AND TEXT HERE ===== -->
+  <p class="eyebrow">Naše vjenčanje</p>
+  <h1>Monika <span class="amp">&amp;</span> Filip</h1>
+  <p class="date">20. jun 2027.</p>
+  <div class="divider"></div>
+  <p class="lede">Pomozite nam da ovaj dan vidimo vašim očima. Uslikajte nešto ili podijelite fotografije koje već imate na telefonu, a one će se pojaviti u zajedničkoj galeriji ispod.</p>
+  <!-- ============================================== -->
+
+  <label class="name" for="guest">Vaše ime (nije obavezno)</label>
+  <input type="text" id="guest" maxlength="40" autocomplete="name" placeholder="npr. tetka Milica">
+
+  <div class="buttons">
+    <label class="btn primary" id="camBtn" for="camera">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>
+      Uslikaj
+    </label>
+    <label class="btn secondary" id="libBtn" for="library">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>
+      Izaberi sa telefona
+    </label>
+  </div>
+  <input type="file" id="camera" accept="image/*" capture="environment">
+  <input type="file" id="library" accept="image/*" multiple>
+
+  <div id="status" aria-live="polite"></div>
+  <section class="gallery">
+    <h2>Galerija</h2>
+    <p class="count" id="count"></p>
+    <div class="grid" id="grid"></div>
+    <p class="empty" id="empty">Budite prvi koji će podijeliti fotografiju!</p>
+  </section>
+
+  <footer>Fotografije vide svi koji imaju ovaj link.</footer>
+</main>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true">
+  <div class="bar"><button id="lbDel" class="del" aria-label="Obriši">🗑</button><button id="lbClose" aria-label="Zatvori">✕</button></div>
+  <div class="nav"><button id="lbPrev" aria-label="Prethodna">‹</button><button id="lbNext" aria-label="Sljedeća">›</button></div>
+  <img id="lbImg" alt="">
+  <p class="cap" id="lbCap"></p>
+</div>
+
+<script>
+(function(){
+  var MAX_SIDE = 1920;      // resize so uploads are fast on venue Wi-Fi (still fine for prints)
+  var QUALITY  = 0.82;
+  var PARALLEL = 3;         // photos sent at the same time
+
+  var guest = document.getElementById('guest');
+  var statusEl = document.getElementById('status');
+  var buttons = [document.getElementById('camBtn'), document.getElementById('libBtn')];
+  var busy = false;
+
+  try { guest.value = localStorage.getItem('wedding_guest') || ''; } catch(e){}
+  guest.addEventListener('change', function(){
+    try { localStorage.setItem('wedding_guest', guest.value.trim()); } catch(e){}
+  });
+
+  /* ===== PASTE YOUR APPS SCRIPT WEB APP URL HERE (the one ending in /exec) ===== */
+  var API_URL = 'PASTE_YOUR_APPS_SCRIPT_URL_HERE';
+  /* ============================================================================= */
+
+  // Without a real URL (e.g. local preview) uploads are simulated.
+  var live = /^https:\/\/script\.google\.com\/.+\/exec$/.test(API_URL);
+
+  // text/plain avoids a CORS preflight, which Apps Script can't answer.
+  function api(payload){
+    return fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    })
+    .then(function(r){ if (!r.ok) throw new Error('Greška na serveru (' + r.status + ')'); return r.json(); })
+    .then(function(j){ if (!j || !j.ok) throw new Error((j && j.error) || 'Greška'); return j.data; });
+  }
+
+  function send(dataUrl, name, who){
+    if (!live) return new Promise(function(r){ setTimeout(function(){ r({ id: 'demo' + Date.now() + Math.random().toString(36).slice(2), key: 'k' }); }, 700); });
+    return api({ action: 'upload', dataUrl: dataUrl, name: name, guest: who });
+  }
+
+  function readAsDataURL(blob){
+    return new Promise(function(resolve, reject){
+      var r = new FileReader();
+      r.onload = function(){ resolve(r.result); };
+      r.onerror = reject;
+      r.readAsDataURL(blob);
+    });
+  }
+
+  function loadImage(file){
+    return new Promise(function(resolve, reject){
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function(){ resolve({img:img, url:url}); };
+      img.onerror = function(){ URL.revokeObjectURL(url); reject(new Error('decode')); };
+      img.src = url;
+    });
+  }
+
+  // Shrink large photos to JPEG; fall back to the original file if the browser can't decode it.
+  function prepare(file){
+    return loadImage(file).then(function(o){
+      var w = o.img.naturalWidth, h = o.img.naturalHeight;
+      var scale = Math.min(1, MAX_SIDE / Math.max(w, h));
+      var c = document.createElement('canvas');
+      c.width = Math.round(w * scale); c.height = Math.round(h * scale);
+      c.getContext('2d').drawImage(o.img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(o.url);
+      var t = document.createElement('canvas'), ts = 160 / Math.max(c.width, c.height);
+      t.width = Math.round(c.width * ts); t.height = Math.round(c.height * ts);
+      t.getContext('2d').drawImage(c, 0, 0, t.width, t.height);
+      return { dataUrl: c.toDataURL('image/jpeg', QUALITY), thumb: t.toDataURL('image/jpeg', 0.7) };
+    }).catch(function(){
+      return readAsDataURL(file).then(function(d){ return { dataUrl: d, thumb: null }; });
+    });
+  }
+
+  function plural(n){
+    var d = n % 10, h = n % 100;
+    return (d >= 2 && d <= 4 && (h < 12 || h > 14)) ? 'fotografije' : 'fotografija';
+  }
+
+  function setBusy(b){
+    busy = b;
+    buttons.forEach(function(el){ el.setAttribute('aria-disabled', b ? 'true' : 'false'); });
+  }
+
+  function render(done, total, note, cls){
+    statusEl.innerHTML = '';
+    if (total > 0 && done < total){
+      var bar = document.createElement('div'); bar.className = 'progress';
+      var fill = document.createElement('div'); fill.style.width = Math.round(done/total*100) + '%';
+      bar.appendChild(fill); statusEl.appendChild(bar);
+    }
+    var p = document.createElement('p'); p.className = 'msg ' + (cls || '');
+    p.textContent = note; statusEl.appendChild(p);
+  }
+
+  function handle(input){
+    var files = Array.prototype.slice.call(input.files || []);
+    input.value = '';
+    if (!files.length || busy) return;
+    setBusy(true);
+    var who = guest.value.trim();
+    var ok = 0, failed = 0, started = 0, finished = 0, lastErr = '';
+    var total = files.length;
+
+    function progress(){
+      render(finished, total, total === 1 ? 'Šaljem…' : 'Poslato ' + finished + ' od ' + total + '…');
+    }
+
+    function done(){
+      setBusy(false);
+      if (failed === 0){
+        render(0, 0, (ok === 1 ? 'Fotografija je poslata' : 'Poslato: ' + ok + ' ' + plural(ok)) + '. Hvala! 🤍', 'ok');
+      } else {
+        render(0, 0, 'Poslato: ' + ok + ', nije uspjelo: ' + failed + '. Pokušajte ponovo sa tim fotografijama.' + (lastErr ? ' (' + lastErr + ')' : ''), 'err');
+      }
+    }
+
+    function worker(){
+      if (started >= total) return Promise.resolve();
+      var f = files[started++];
+      return prepare(f)
+        .then(function(p){
+          return send(p.dataUrl, f.name, who).then(function(res){
+            ok++;
+            if (res && res.id && res.key) rememberKey(res.id, res.key);
+            if (p.thumb) addLocal(p.thumb);
+          });
+        })
+        .catch(function(e){ failed++; lastErr = (e && e.message) ? e.message : String(e || ''); })
+        .then(function(){ finished++; progress(); return worker(); });
+    }
+
+    progress();
+    var pool = [];
+    for (var k = 0; k < Math.min(PARALLEL, total); k++) pool.push(worker());
+    Promise.all(pool).then(function(){ done(); setTimeout(loadGallery, 1500); });
+  }
+
+  /* ---------- Delete keys (only this phone can delete its own photos) ---------- */
+  var keys = {};
+  try { keys = JSON.parse(localStorage.getItem('wedding_keys') || '{}') || {}; } catch(e){ keys = {}; }
+  function saveKeys(){ try { localStorage.setItem('wedding_keys', JSON.stringify(keys)); } catch(e){} }
+  function rememberKey(id, key){ keys[id] = key; saveKeys(); }
+  function isMine(id){ return Object.prototype.hasOwnProperty.call(keys, id); }
+
+  function removePhoto(id){
+    if (!isMine(id)) return;
+    if (!confirm('Obrisati ovu fotografiju iz galerije?')) return;
+    var after = function(){
+      delete keys[id]; saveKeys();
+      closeLb();
+      renderGallery(photos.filter(function(p){ return p.id !== id; }));
+    };
+    if (!live) { after(); return; }
+    api({ action: 'delete', id: id, key: keys[id] })
+      .then(after)
+      .catch(function(e){ alert((e && e.message) || 'Brisanje nije uspjelo.'); });
+  }
+
+  /* ---------- Shared gallery ---------- */
+  var grid = document.getElementById('grid');
+  var countEl = document.getElementById('count');
+  var emptyEl = document.getElementById('empty');
+  var photos = [];      // [{id, t, by}]
+  var shownKey = '';
+
+  function src(id, w){ return 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w' + w; }
+  function alt(id, w){ return 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(id) + '=w' + w; }
+  function setImg(img, id, w){
+    img.onerror = function(){ img.onerror = null; img.src = alt(id, w); };
+    img.src = src(id, w);
+  }
+
+  function updateCount(n){
+    countEl.textContent = n ? (n + ' ' + plural(n)) : '';
+    emptyEl.style.display = n ? 'none' : 'block';
+  }
+
+  function addLocal(dataUrl){
+    var b = document.createElement('button'); b.className = 'local';
+    var im = document.createElement('img'); im.src = dataUrl; im.alt = '';
+    b.appendChild(im); grid.insertBefore(b, grid.firstChild);
+    emptyEl.style.display = 'none';
+  }
+
+  function renderGallery(list){
+    photos = list.filter(function(p){ return p && /^[\w-]+$/.test(p.id); });
+    var key = photos.map(function(p){ return p.id + (isMine(p.id) ? '*' : ''); }).join(',');
+    updateCount(photos.length);
+    if (key === shownKey) return;
+    shownKey = key;
+    grid.innerHTML = '';
+    photos.forEach(function(p, idx){
+      var b = document.createElement('button');
+      if (isMine(p.id)) b.className = 'mine';
+      b.setAttribute('aria-label', 'Otvori fotografiju');
+      var im = document.createElement('img'); im.alt = ''; im.loading = 'lazy';
+      setImg(im, p.id, 400);
+      b.appendChild(im);
+      b.addEventListener('click', function(){ openLb(idx); });
+      grid.appendChild(b);
+    });
+  }
+
+  function loadGallery(){
+    if (!live) { updateCount(grid.children.length); return; }
+    api({ action: 'list' })
+      .then(function(list){ renderGallery(list || []); })
+      .catch(function(){});
+  }
+
+  /* Lightbox */
+  var lb = document.getElementById('lb'), lbImg = document.getElementById('lbImg'), lbCap = document.getElementById('lbCap');
+  var cur = 0;
+  var lbDel = document.getElementById('lbDel');
+  lbDel.addEventListener('click', function(){ var p = photos[cur]; if (p) removePhoto(p.id); });
+  function showLb(){
+    var p = photos[cur]; if (!p) return;
+    lbImg.removeAttribute('src');
+    setImg(lbImg, p.id, 1600);
+    var who = p.by && p.by !== 'Gost' ? p.by : '';
+    lbCap.textContent = (who ? who + ' · ' : '') + (cur + 1) + ' / ' + photos.length;
+    lbDel.classList.toggle('mine', isMine(p.id));
+  }
+  function openLb(i){ cur = i; showLb(); lb.classList.add('open'); }
+  function closeLb(){ lb.classList.remove('open'); }
+  function step(d){ if (!photos.length) return; cur = (cur + d + photos.length) % photos.length; showLb(); }
+  document.getElementById('lbClose').addEventListener('click', closeLb);
+  document.getElementById('lbPrev').addEventListener('click', function(){ step(-1); });
+  document.getElementById('lbNext').addEventListener('click', function(){ step(1); });
+  lb.addEventListener('click', function(e){ if (e.target === lb) closeLb(); });
+  document.addEventListener('keydown', function(e){
+    if (!lb.classList.contains('open')) return;
+    if (e.key === 'Escape') closeLb();
+    if (e.key === 'ArrowLeft') step(-1);
+    if (e.key === 'ArrowRight') step(1);
+  });
+  var sx = null;
+  lb.addEventListener('touchstart', function(e){ sx = e.touches[0].clientX; }, {passive:true});
+  lb.addEventListener('touchend', function(e){
+    if (sx === null) return;
+    var dx = e.changedTouches[0].clientX - sx; sx = null;
+    if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1);
+  });
+
+  loadGallery();
+  setInterval(function(){ if (!document.hidden && !busy) loadGallery(); }, 30000);
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) loadGallery(); });
+
+  document.getElementById('camera').addEventListener('change', function(){ handle(this); });
+  document.getElementById('library').addEventListener('change', function(){ handle(this); });
+})();
+</script>
+</body>
+</html>
